@@ -29,6 +29,8 @@ Not every `.asm` file is a program:
 
 * `Chapter 7/kangaroo`, `Chapter 7/newsandbox` — debugger sandboxes with no real
   entry/exit path, so they are assembled but not linked.
+* `Chapter 11/movsbdemogcc` — ends with a `nop` and no `ret`; running it falls
+  off the end of `main` into whatever bytes follow, so it is assembled only.
 * `Chapter 10/textlib`, `Chapter 10/textlibgcc`, `Chapter 12/linlib` — procedure
   libraries, assembled as objects and linked into `hexdump3`, `hexdump3gcc` and
   `textfile` respectively.
@@ -76,6 +78,11 @@ compares byte-exact stdout/stderr, exit status, and files the program creates:
   `testeroo.txt` with the expected three lines;
 * `randtest` is checked structurally (labels plus a 70-character random string)
   and `timetest` by pattern, since both depend on the clock and on `rand()`.
+
+Programs that `ret` straight back into glibc from `main` never set `eax`, so
+their exit status is whatever `rax` happened to hold (65 after `PrintLine`,
+41 after `scanf`, …). Those cases only require that the process was not killed
+by a signal; the byte-exact output is still enforced.
 
 `eatlibc` leaves through `sys_exit` right after `puts()`, so libc never flushes
 a piped stdout; that one case runs under `stdbuf -o0`.

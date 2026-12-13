@@ -1,7 +1,9 @@
 # Chapter 11 -- string instructions, command line arguments and screen buffers.
-asm_libc_program(ch11_movsbdemogcc
-  SOURCES      movsbdemogcc/movsbdemogcc.asm
-  OUTPUT_NAME  movsbdemogcc)
+
+# movsbdemogcc is a debugging exercise: it ends with a `nop` and no ret, so a
+# real run falls off the end of main and dies on whatever bytes follow. It is
+# assembled and inspected in gdb, not executed.
+asm_object(ch11_movsbdemogcc  SOURCES movsbdemogcc/movsbdemogcc.asm)
 
 asm_libc_program(ch11_showargs1gcc
   SOURCES      showargs1gcc/showargs1gcc.asm

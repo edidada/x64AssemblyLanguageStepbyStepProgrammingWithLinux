@@ -28,10 +28,10 @@ HELLO_DUMP1 = b" 48 65 6C 6C 6F 2C 20 57 6F 72 6C 64 21 0A 00 00\n"
 HELLO_DUMP_FULL = (b" 48 65 6C 6C 6F 2C 20 57 6F 72 6C 64 21 0A 00 00 "
                    b"|Hello, World!...|\n")
 
-# eatmacro and eattermgcc centre "Eat At Joe's!" on row 12 and then move the
-# cursor to 1,23 for the prompt.
+# eatmacro and eattermgcc centre "Eat At Joe's!" (13 chars) on row 12, so the
+# column is (80 - 13) / 2 = 33, then the cursor moves to 1,23 for the prompt.
 TERM_SCREEN = (TERM_CLEAR
-               + ESC + b"[12;34H" + b"Eat At Joe's!"
+               + ESC + b"[12;33H" + b"Eat At Joe's!"
                + ESC + b"[23;01H" + b"Press Enter: ")
 
 CASES = [
@@ -80,6 +80,7 @@ CASES = [
         "stdin": b"Hello\n",
         "stdout": b"HELLO\n",
         "stderr": b"Processing...\n...done!\n",
+        "exit": "any",
     },
     {
         "name": "ch10-eatmacro",
@@ -96,6 +97,7 @@ CASES = [
         "target": "ch10_hexdump2gcc",
         "stdin": HELLO,
         "stdout": HELLO_DUMP_FULL,
+        "exit": "any",
     },
     {
         "name": "ch10-hexdump3",
@@ -108,6 +110,7 @@ CASES = [
         "target": "ch10_hexdump3gcc",
         "stdin": HELLO,
         "stdout": HELLO_DUMP_FULL,
+        "exit": "any",
     },
     {
         "name": "ch10-newlinestest",
@@ -115,16 +118,12 @@ CASES = [
         "stdout": b"\n" * 7,
     },
     {
-        "name": "ch11-movsbdemogcc",
-        "target": "ch11_movsbdemogcc",
-        "stdout": b"",
-    },
-    {
         "name": "ch11-showargs1gcc",
         "target": "ch11_showargs1gcc",
         "args": ["one", "two"],
         "stdout_contains": [b"one\n", b"two\n"],
         "stdout_lines": 3,
+        "exit": "any",
     },
     {
         "name": "ch11-showargs2",
@@ -151,6 +150,7 @@ CASES = [
         "name": "ch12-answer",
         "target": "ch12_answer",
         "stdout": b"The answer is 42 ... or is it 43? No! It's 0x2a!\n",
+        "exit": "any",
     },
     {
         "name": "ch12-charsin",
@@ -160,6 +160,7 @@ CASES = [
                             b"The string you entered was: hello\n",
                             b"Enter an integer value, followed by Enter: ",
                             b"The integer value you entered was:   123\n"],
+        "exit": "any",
     },
     {
         # eatlibc leaves through sys_exit after puts(), so libc never flushes
@@ -174,13 +175,21 @@ CASES = [
         "target": "ch12_fgetstest",
         "stdin": b"hi\n",
         "stdout": b"You just entered: hi\n.",
+        "exit": "any",
     },
     {
+        # The source string really does say "numbners".
         "name": "ch12-randtest",
         "target": "ch12_randtest",
-        "stdout_contains": [b"Here is an array of 36 32-bit random numbers:",
-                            b"Here is an array of 36 4-bit random numbers:"],
+        "stdout_contains": [b"Here is an array of 36 32-bit random numbners:",
+                            b"Here is an array of 36 20-bit random numbners:",
+                            b"Here is an array of 36 16-bit random numbners:",
+                            b"Here is an array of 36 8-bit random numbners:",
+                            b"Here is an array of 36 7-bit random numbners:",
+                            b"Here is an array of 36 6-bit random numbners:",
+                            b"Here is an array of 36 4-bit random numbners:"],
         "stdout_regex": [r"(?m)^[0-9A-Za-z@-]{70}$"],
+        "exit": "any",
     },
     {
         "name": "ch12-showargs3",
@@ -188,6 +197,7 @@ CASES = [
         "args": ["alpha", "beta"],
         "stdout_contains": [b"Argument 0: ", b"Argument 1: alpha\n",
                             b"Argument 2: beta\n"],
+        "exit": "any",
     },
     {
         "name": "ch12-textfile-args",
@@ -200,12 +210,14 @@ CASES = [
                 b"Line # 3: hello world \n",
             ],
         },
+        "exit": "any",
     },
     {
         "name": "ch12-textfile-help",
         "target": "ch12_textfile",
         "stdout_contains": [b"TEXTTEST: Generates a test file.",
                             b"lines to write to the file."],
+        "exit": "any",
     },
     {
         "name": "ch12-timetest",
@@ -213,6 +225,7 @@ CASES = [
         "stdin": b"\n",
         "stdout_contains": [b"Hey, what time is it?", b"Press enter after a few seconds: "],
         "stdout_regex": [r"The year is 20\d\d\.", r"A total of \d+ seconds"],
+        "exit": "any",
     },
 ]
 
@@ -264,7 +277,14 @@ def run_case(case, build_dir):
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                               timeout=60)
         expected_code = case.get("exit", 0)
-        if proc.returncode != expected_code:
+        if expected_code == "any":
+            # Programs that return from main without setting eax inherit
+            # whatever rax holds as their exit status. Only death by signal is
+            # a real failure for those.
+            if proc.returncode < 0:
+                failures.append(f"killed by signal {-proc.returncode}"
+                                f"\n  stderr: {proc.stderr!r}")
+        elif proc.returncode != expected_code:
             failures.append(f"exit code {proc.returncode}, expected {expected_code}"
                             f"\n  stderr: {proc.stderr!r}")
         check_stream("stdout", proc.stdout, case, failures)
