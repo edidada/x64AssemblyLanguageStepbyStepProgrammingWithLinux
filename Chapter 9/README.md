@@ -7,8 +7,8 @@ a lookup table and `LEA`, and a character translator built on `XLAT`.
 
 | File | What it shows | CMake target | Test case |
 | --- | --- | --- | --- |
-| `hexdump1gcc/hexdump1gcc.asm` | Reads 16 bytes at a time and prints one line of hex pairs. `Digits db "0123456789ABCDEF"` maps a nybble to a character; `lea rdx,[rdx*2+rdx]` multiplies the byte counter by 3 to find the slot for each pair inside the `" XX XX …"` template | `ch09_hexdump1gcc` | `ch09-hexdump1gcc` |
-| `xlat1gcc/xlat1gcc.asm` | Translates a 1024-byte block through the 256-entry `UpCase` table with `xlat`, so every lowercase letter becomes uppercase and every non-printable character becomes a space except `LF` (`0Ah`) and `HT` (`09h`); status lines go to descriptor 2 | `ch09_xlat1gcc` | `ch09-xlat1gcc` |
+| [`hexdump1gcc/hexdump1gcc.asm`](hexdump1gcc/hexdump1gcc.md) | Reads 16 bytes at a time and prints one line of hex pairs. `Digits db "0123456789ABCDEF"` maps a nybble to a character; `lea rdx,[rdx*2+rdx]` multiplies the byte counter by 3 to find the slot for each pair inside the `" XX XX …"` template | `ch09_hexdump1gcc` | `ch09-hexdump1gcc` |
+| [`xlat1gcc/xlat1gcc.asm`](xlat1gcc/xlat1gcc.md) | Translates a 1024-byte block through the 256-entry `UpCase` table with `xlat`, so every lowercase letter becomes uppercase and every non-printable character becomes a space except `LF` (`0Ah`) and `HT` (`09h`); status lines go to descriptor 2 | `ch09_xlat1gcc` | `ch09-xlat1gcc` |
 
 ## Details worth noticing
 

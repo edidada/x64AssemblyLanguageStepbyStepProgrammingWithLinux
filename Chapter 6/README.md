@@ -9,7 +9,7 @@ program still writes with `sys_write` and leaves with `sys_exit` rather than
 
 | File | What it shows | CMake target | Test case |
 | --- | --- | --- | --- |
-| `eatsyscallgcc/eatsyscallgcc.asm` | `global main` instead of `_start`; a stack frame (`push rbp` / `mov rbp,rsp`) so a debugger can unwind; the same `sys_write` + `sys_exit` pair | `ch06_eatsyscallgcc` | `ch06-eatsyscallgcc` |
+| [`eatsyscallgcc/eatsyscallgcc.asm`](eatsyscallgcc/eatsyscallgcc.md) | `global main` instead of `_start`; a stack frame (`push rbp` / `mov rbp,rsp`) so a debugger can unwind; the same `sys_write` + `sys_exit` pair | `ch06_eatsyscallgcc` | `ch06-eatsyscallgcc` |
 
 ## Why the difference matters
 

@@ -44,7 +44,12 @@ Not every `.asm` file is a program:
 ## Chapter guides
 
 Each chapter directory has a `README.md` describing what its listings
-demonstrate, which CMake target builds them and which test case covers them:
+demonstrate, which CMake target builds them and which test case covers them.
+Every individual program also has its own guide, next to its source, named after
+the `.asm` file — `Chapter 10/hexdump3/hexdump3.md`, `Chapter 12/textfile/linlib.md`
+and so on. Those go line by line through the data layout, the registers each
+routine expects, the book's bugs and the exact expected output. The chapter
+tables link straight to them.
 
 | Chapter | Theme |
 | --- | --- |
@@ -108,9 +113,10 @@ compares byte-exact stdout/stderr, exit status, and files the program creates:
   and `timetest` by pattern, since both depend on the clock and on `rand()`.
 
 Programs that `ret` straight back into glibc from `main` never set `eax`, so
-their exit status is whatever `rax` happened to hold (65 after `PrintLine`,
-41 after `scanf`, …). Those cases only require that the process was not killed
-by a signal; the byte-exact output is still enforced.
+their exit status is whatever `rax` happened to hold (66 after a hexdump
+`PrintLine`, the length of the last line printed by `printf`, …). Those cases only
+require that the process was not killed by a signal; the byte-exact output is
+still enforced.
 
 `eatlibc` leaves through `sys_exit` right after `puts()`, so libc never flushes
 a piped stdout; that one case runs under `stdbuf -o0`.

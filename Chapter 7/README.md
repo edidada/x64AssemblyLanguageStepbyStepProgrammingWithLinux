@@ -8,8 +8,8 @@ objects and never links them.
 
 | File | What it shows | CMake target | Test |
 | --- | --- | --- | --- |
-| `kangaroo/kangaroo.asm` | In-place text conversion: `add byte [rbx],32` over eight characters of `KANGAROO`, turning them into lowercase `kangaroo` directly inside `.data` | `ch07_kangaroo` | assemble only |
-| `newsandbox/newsandbox.asm` | An empty `main` between two `nop` markers, ready for experiments | `ch07_newsandbox` | assemble only |
+| [`kangaroo/kangaroo.asm`](kangaroo/kangaroo.md) | In-place text conversion: `add byte [rbx],32` over eight characters of `KANGAROO`, turning them into lowercase `kangaroo` directly inside `.data` | `ch07_kangaroo` | assemble only |
+| [`newsandbox/newsandbox.asm`](newsandbox/newsandbox.md) | An empty `main` between two `nop` markers, ready for experiments | `ch07_newsandbox` | assemble only |
 
 ## Notes
 
