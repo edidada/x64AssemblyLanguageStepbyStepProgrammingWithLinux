@@ -1,0 +1,96 @@
+# x64 Assembly Language Step-by-Step — companion code
+
+The example programs from **Jeff Duntemann, _x64 Assembly Language Step-by-Step:
+Programming with Linux_ (4th edition, Wiley)**, extracted from the publisher's
+`Companion code.zip` and given a portable CMake build plus a black-box test
+suite that runs in GitHub Actions.
+
+The original 1999-era `makefile`s and one `YASMmakefile` are kept next to each
+program for reference. Nothing else about the sources was rewritten.
+
+## Platform: Linux x86-64 only
+
+These are ELF objects full of Linux system calls (`rax` = 0/1/2/60) and glibc
+calls. There is no Windows or macOS port of this code to build: Windows would
+need MASM/NASM with `kernel32` or the Win64 ABI, macOS would need Mach-O,
+`libSystem` and a different syscall convention. `CMakeLists.txt` therefore
+skips target generation on other platforms with a warning instead of failing.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `Chapter 5/` … `Chapter 12/` | One directory per program, exactly as shipped |
+| `cmake/AsmTargets.cmake` | Build helpers for the two link flavours |
+| `tests/run_companion_tests.py` | Test runner and every expected output |
+| `.github/workflows/build.yml` | Configure → build → `ctest` on Ubuntu 22.04 and 24.04 |
+
+Not every `.asm` file is a program:
+
+* `Chapter 7/kangaroo`, `Chapter 7/newsandbox` — debugger sandboxes with no real
+  entry/exit path, so they are assembled but not linked.
+* `Chapter 10/textlib`, `Chapter 10/textlibgcc`, `Chapter 12/linlib` — procedure
+  libraries, assembled as objects and linked into `hexdump3`, `hexdump3gcc` and
+  `textfile` respectively.
+
+## Build and test
+
+Dependencies: NASM ≥ 2.14, GCC, CMake ≥ 3.20, Python 3.
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+Every binary lands in `build/bin/<target>/`, keeping the book's file names even
+where two chapters ship the same program name (`eatsyscall` in Chapters 5 and 8).
+
+## How the build maps onto the book's commands
+
+* **Freestanding programs** (`eatsyscall`, `eatmacro`, `hexdump3`, `showargs2`,
+  `vidbuff1`) export `_start` and only use `syscall`. The book links them with
+  `ld`; CMake links them with `gcc -nostdlib -static -no-pie`, which produces
+  the same kind of static executable without a C runtime.
+* **libc programs** export `main` and call into glibc. They are linked with
+  `gcc -no-pie`, because the sources address data symbols absolutely
+  (`mov rdx,[stdin]`, `mov rsi,[answernum]`), which PIC/PIE relocations reject.
+* `hexdump3gcc` pulls its library in with `%INCLUDE`, so its target adds
+  `-IChapter 10/textlibgcc` to the NASM command line.
+* `Chapter 10/hexdump3/hexdump3.asm` declared `GLOBAL _start:` (stray colon),
+  which NASM rejects; it is now `GLOBAL _start`.
+
+## What the tests assert
+
+`tests/run_companion_tests.py` runs each binary in a throw-away directory and
+compares byte-exact stdout/stderr, exit status, and files the program creates:
+
+* conversion programs (`uppercaser*`, `xlat1gcc`, `hexdump*`) are fed a fixed
+  input and must reproduce the exact transformed bytes, including the character
+  the hexdump loop reads one byte past the buffer;
+* full-screen programs (`eatmacro`, `eattermgcc`, `showchargcc`, `vidbuff1`) must
+  emit the exact ANSI escape sequence (`ESC[2J`, `ESC[12;34H`, …) and the exact
+  81 × 25 byte screen buffer;
+* glibc programs (`answer`, `charsin`, `fgetstest`, `showargs3`, `textfile`,
+  `timetest`) must print the expected text, and `textfile` must write
+  `testeroo.txt` with the expected three lines;
+* `randtest` is checked structurally (labels plus a 70-character random string)
+  and `timetest` by pattern, since both depend on the clock and on `rand()`.
+
+`eatlibc` leaves through `sys_exit` right after `puts()`, so libc never flushes
+a piped stdout; that one case runs under `stdbuf -o0`.
+
+Add a case by appending a dict to `CASES`; CMake picks the new name up at
+configure time and registers it as its own CTest test.
+
+## Differences from the publisher's zip
+
+* Prebuilt ELF executables, `.o` and `.lst` files were removed; CMake rebuilds
+  them and `.gitignore` keeps them out of the repository.
+* The two book PDFs (`x64ASMSBS-Chapter9.pdf`, `x64ASMSBS-TOC.pdf`) are
+  copyrighted excerpts and are neither committed nor redistributed.
+* Added `CMakeLists.txt` per chapter, `cmake/AsmTargets.cmake`, the test runner
+  and the GitHub Actions workflow.
+
+The assembly sources remain © Jeff Duntemann; they are reproduced here as the
+book's companion code for study alongside the text.

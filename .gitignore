@@ -1,0 +1,30 @@
+# CMake build trees
+/build/
+/out/
+
+# Assembler output
+*.o
+*.lst
+
+# Prebuilt ELF binaries that ship inside the book's "Companion code.zip".
+# They are rebuilt by CMake, so they are not tracked here.
+Chapter 5/eatsyscall/eatsyscall
+Chapter 10/eattermgcc/eattermgcc
+Chapter 10/newlines/newlinestest
+Chapter 11/showargs1gcc/showargs1gcc
+Chapter 11/showargs2/showargs2
+Chapter 11/showchargcc/showchargcc
+Chapter 11/vidbuff1/vidbuff1
+Chapter 12/answer/answer
+Chapter 12/charsin/charsin
+Chapter 12/fgetstest/fgetstest
+Chapter 12/randtest/randtest
+Chapter 12/showargs3/showargs3
+Chapter 12/textfile/textfile
+Chapter 12/timetest/timetest
+
+# Copyrighted book excerpts from the same zip -- not redistributed.
+/x64ASMSBS-Chapter9.pdf
+/x64ASMSBS-TOC.pdf
+
+__pycache__/
