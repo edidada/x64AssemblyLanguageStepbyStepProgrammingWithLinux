@@ -20,7 +20,10 @@ endif()
 
 enable_testing()
 
-list(APPEND CMAKE_ASM_NASM_FLAGS -g -F dwarf)
+# NASM 2.x style debug info: -g -F dwarf. This must be a plain string, because
+# CMake substitutes CMAKE_ASM_NASM_FLAGS into the command line verbatim; a list
+# would be rendered with ';' and split into separate shell commands.
+set(CMAKE_ASM_NASM_FLAGS "${CMAKE_ASM_NASM_FLAGS} -g -F dwarf")
 
 include(cmake/AsmTargets.cmake)
 
