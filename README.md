@@ -61,6 +61,10 @@ where two chapters ship the same program name (`eatsyscall` in Chapters 5 and 8)
   `-IChapter 10/textlibgcc` to the NASM command line.
 * `Chapter 10/hexdump3/hexdump3.asm` declared `GLOBAL _start:` (stray colon),
   which NASM rejects; it is now `GLOBAL _start`.
+* `Chapter 12/textfile/textfile.asm` — `diskhelp`, `memhelp` and `randline`
+  adjust `rsp` by 8 bytes so glibc is called with the ABI's 16-byte stack
+  alignment. Without it, glibc 2.35 on Ubuntu 22.04 faults inside `fopen` and
+  `printf` (a `movaps` on a misaligned stack); 24.04 happened to survive.
 
 ## What the tests assert
 

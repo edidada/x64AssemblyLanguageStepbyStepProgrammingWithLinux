@@ -189,12 +189,14 @@ gohome:	                ; End program execution
 ;  cannot be opened, a very short memory-based message is displayed instead.          
 ;------------------------------------------------------------------------------	
 diskhelp:
+    sub rsp,8           ; Re-align the stack for the libc calls in this routine
     mov rdi,DiskHelpNm  ; Pointer to name of help file is passed in rdi
     mov rsi,OpenCode    ; Pointer to open-for-read code "r" gpes in rsi
     call fopen          ; Attempt to open the file for reading
     cmp rax,0           ; fopen returns null if attempted open failed
     jne .disk           ; Read help info from disk, else from memory
     call memhelp		
+    add rsp,8
     ret
 
 .disk:
@@ -217,11 +219,13 @@ diskhelp:
     jmp gohome          ; Go home
 
 memhelp:
+    sub rsp,8           ; Re-align the stack for the printf calls below
     mov rax,5           ; rax contains the number of newlines we want 
     mov rbx,HelpMsg     ; Load address of help text into rbx
 .chkln:	
     cmp qword [rbx],0   ; Does help msg pointer point to a null?
     jne .show           ; If not, show the help lines
+    add rsp,8
     ret                 ; If yes, go home
 .show:
     mov rdi,rbx         ; Pass address of help line in rdi
@@ -237,6 +241,7 @@ showerr:
     ret                 ; Pass control to shutdown code; no returned values
 
 randline:
+    sub rsp,8           ; Re-align the stack for pull6 -> rand
     mov rbx,BUFSIZE     ; BUFSIZE tells us how many chars to pull
     mov byte [Buff+BUFSIZE+1],0 ; Put a null at the end of the buffer first
 .loopback:
@@ -248,6 +253,7 @@ randline:
     cmp rbx,0           ; Are we done having fun yet?
     jne .loopback       ; If not, go back and pull another
     mov rsi,Buff        ; Copy address of the buffer into rsi
+    add rsp,8
     ret                 ;   and go home
 
 

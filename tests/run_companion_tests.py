@@ -220,6 +220,17 @@ CASES = [
         "exit": "any",
     },
     {
+        # A numeric arg with no text args makes textfile generate a random line.
+        "name": "ch12-textfile-random",
+        "target": "ch12_textfile",
+        "args": ["2"],
+        "files_regex": {
+            "testeroo.txt": [r"(?m)^Line # 1: [0-9A-Za-z@-]{64}$",
+                             r"(?m)^Line # 2: [0-9A-Za-z@-]{64}$"],
+        },
+        "exit": "any",
+    },
+    {
         "name": "ch12-timetest",
         "target": "ch12_timetest",
         "stdin": b"\n",
@@ -295,16 +306,26 @@ def run_case(case, build_dir):
             failures.append(f"stdout has {len(proc.stdout.splitlines())} lines, "
                             f"expected {lines}\n  actual: {proc.stdout!r}")
 
+        wanted = {}
         for filename, needles in case.get("files", {}).items():
+            wanted.setdefault(filename, {"needles": [], "patterns": []})["needles"] = needles
+        for filename, patterns in case.get("files_regex", {}).items():
+            wanted.setdefault(filename, {"needles": [], "patterns": []})["patterns"] = patterns
+
+        for filename, checks in wanted.items():
             path = os.path.join(workdir, filename)
             if not os.path.isfile(path):
                 failures.append(f"expected file {filename} was not created")
                 continue
             with open(path, "rb") as handle:
                 content = handle.read()
-            for needle in needles:
+            for needle in checks["needles"]:
                 if needle not in content:
                     failures.append(f"{filename} does not contain {needle!r}"
+                                    f"\n  actual: {content!r}")
+            for pattern in checks["patterns"]:
+                if not re.search(pattern.encode(), content):
+                    failures.append(f"{filename} does not match /{pattern}/"
                                     f"\n  actual: {content!r}")
     except subprocess.TimeoutExpired:
         failures.append("timed out after 60 s")
