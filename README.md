@@ -1,5 +1,7 @@
 # x64 Assembly Language Step-by-Step — companion code
 
+[![build-and-test](https://github.com/edidada/x64AssemblyLanguageStepbyStepProgrammingWithLinux/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/edidada/x64AssemblyLanguageStepbyStepProgrammingWithLinux/actions/workflows/build.yml)
+
 The example programs from **Jeff Duntemann, _x64 Assembly Language Step-by-Step:
 Programming with Linux_ (4th edition, Wiley)**, extracted from the publisher's
 `Companion code.zip` and given a portable CMake build plus a black-box test
@@ -23,7 +25,11 @@ skips target generation on other platforms with a warning instead of failing.
 | `Chapter 5/` … `Chapter 12/` | One directory per program, exactly as shipped |
 | `cmake/AsmTargets.cmake` | Build helpers for the two link flavours |
 | `tests/run_companion_tests.py` | Test runner and every expected output |
-| `.github/workflows/build.yml` | Configure → build → `ctest` on Ubuntu 22.04 and 24.04 |
+| `.github/workflows/build.yml` | Configure → build → `ctest` on Ubuntu 22.04, 24.04 and 26.04 |
+
+Running three Ubuntu images rather than one is deliberate: they carry glibc
+2.35, 2.39 and the 26.04 generation, and the 22.04 image is what exposed the
+stack-alignment bug in `textfile` described below.
 
 Not every `.asm` file is a program:
 
