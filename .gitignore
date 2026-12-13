@@ -1,7 +1,11 @@
-# CMake build trees
+# CMake build trees, including CLion's cmake-build-<config> directories
 /build/
+cmake-build-*/
 .idea/
 /out/
+
+# Source of docs/errata.md; the markdown copy is what the repo tracks
+/Errata.docx
 
 # Assembler output
 *.o

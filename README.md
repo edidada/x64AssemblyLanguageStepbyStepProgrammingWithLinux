@@ -41,6 +41,24 @@ Not every `.asm` file is a program:
   libraries, assembled as objects and linked into `hexdump3`, `hexdump3gcc` and
   `textfile` respectively.
 
+## Chapter guides
+
+Each chapter directory has a `README.md` describing what its listings
+demonstrate, which CMake target builds them and which test case covers them:
+
+| Chapter | Theme |
+| --- | --- |
+| [Chapter 5](Chapter%205/README.md) | `sys_write` / `sys_exit`, a program with no C runtime |
+| [Chapter 6](Chapter%206/README.md) | The same program linked with `gcc` and entered at `main` |
+| [Chapter 7](Chapter%207/README.md) | Debugger sandboxes, patching `.data` in place |
+| [Chapter 8](Chapter%208/README.md) | Reading and writing through descriptors 0 and 1 |
+| [Chapter 9](Chapter%209/README.md) | Converting binary to hex with lookup tables and `XLAT` |
+| [Chapter 10](Chapter%2010/README.md) | Macros, procedures, and separate/`%INCLUDE` libraries |
+| [Chapter 11](Chapter%2011/README.md) | `MOVS`/`STOS`/`SCAS` and a fake screen buffer |
+| [Chapter 12](Chapter%2012/README.md) | Calling glibc: `printf`, `fgets`, `rand`, `time`, FILE I/O |
+
+The publisher's errata is transcribed at [docs/errata.md](docs/errata.md).
+
 ## Build and test
 
 Dependencies: NASM ≥ 2.14, GCC, CMake ≥ 3.20, Python 3.
@@ -81,7 +99,7 @@ compares byte-exact stdout/stderr, exit status, and files the program creates:
   input and must reproduce the exact transformed bytes, including the character
   the hexdump loop reads one byte past the buffer;
 * full-screen programs (`eatmacro`, `eattermgcc`, `showchargcc`, `vidbuff1`) must
-  emit the exact ANSI escape sequence (`ESC[2J`, `ESC[12;34H`, …) and the exact
+  emit the exact ANSI escape sequence (`ESC[2J`, `ESC[12;33H`, …) and the exact
   81 × 25 byte screen buffer;
 * glibc programs (`answer`, `charsin`, `fgetstest`, `showargs3`, `textfile`,
   `timetest`) must print the expected text, and `textfile` must write
@@ -104,10 +122,13 @@ configure time and registers it as its own CTest test.
 
 * Prebuilt ELF executables, `.o` and `.lst` files were removed; CMake rebuilds
   them and `.gitignore` keeps them out of the repository.
-* The two book PDFs (`x64ASMSBS-Chapter9.pdf`, `x64ASMSBS-TOC.pdf`) are
-  copyrighted excerpts and are neither committed nor redistributed.
-* Added `CMakeLists.txt` per chapter, `cmake/AsmTargets.cmake`, the test runner
-  and the GitHub Actions workflow.
+* `Errata.docx` was converted to [docs/errata.md](docs/errata.md); the Word
+  original is not tracked.
+* Added `CMakeLists.txt` per chapter, `cmake/AsmTargets.cmake`, the test runner,
+  the GitHub Actions workflow, the chapter guides and `docs/`.
+* The two PDFs that ship in the zip (`x64ASMSBS-Chapter9.pdf`,
+  `x64ASMSBS-TOC.pdf`) are kept as shipped; they are the publisher's material,
+  included here only because they came with the companion archive.
 
 The assembly sources remain © Jeff Duntemann; they are reproduced here as the
 book's companion code for study alongside the text.
