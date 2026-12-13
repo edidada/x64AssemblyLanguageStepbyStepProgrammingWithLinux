@@ -1,0 +1,15 @@
+# The book's sources are plain LF text; keep them that way on every platform
+# so NASM sees the same bytes in CI as it does here.
+* text=auto eol=lf
+
+*.asm text
+*.inc text
+*.txt text
+*.md text
+*.cmake text
+*.py text
+*.yml text
+makefile text
+YASMmakefile text
+
+*.pdf binary

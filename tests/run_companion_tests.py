@@ -36,6 +36,12 @@ TERM_SCREEN = (TERM_CLEAR
 
 CASES = [
     {
+        # eat1 writes 13 bytes and never asks libc for a newline.
+        "name": "ch05-eat1",
+        "target": "ch05_eat1",
+        "stdout": b"Eat at Joe's!",
+    },
+    {
         "name": "ch05-eatsyscall",
         "target": "ch05_eatsyscall",
         "stdout": b"Eat at Joe's!\n",
